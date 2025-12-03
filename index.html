@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Longing for Immanence</title>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png">
+
+    <style>
+        /* ========================================
+           1. CSS RESET & BASE STYLES
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Cosmic Color Palette */
+            --void-black: #0a0a0f;
+            --deep-space: #1a1a2e;
+            --cosmic-purple: #2d1b3d;
+            --nebula-blue: #1e3a5f;
+            --star-white: #f8f8ff;
+            --warm-amber: #ffb347;
+            --cold-steel: #778899;
+            --ethereal-lavender: #b19cd9;
+            --danger-red: #8b0000;
+
+            /* Typography */
+            --font-main: 'Courier New', 'Courier', monospace;
+            --font-size-mobile: 1.3rem;
+            --font-size-desktop: 1.6rem;
+
+            /* Spacing */
+            --section-height: 100vh;
+            --content-max-width: 800px;
+
+            /* Performance flags (set via JS) */
+            --particle-count: 150;
+            --animation-complexity: high;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        html::-webkit-scrollbar {
+            display: none;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--void-black);
+            color: var(--star-white);
+            font-size: var(--font-size-mobile);
+            line-height: 2.0;
+            overflow-x: hidden;
+            position: relative;
+            font-weight: 500;
+        }
+
+        /* Hide scrollbar while maintaining functionality */
+        body::-webkit-scrollbar {
+            display: none;
+        }
+        body {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                font-size: var(--font-size-desktop);
+            }
+        }
+
+        /* ========================================
+           2. LOADING SCREEN
+           ======================================== */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--void-black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #loading-screen.hidden .loading-spinner {
+            animation: none;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--deep-space);
+            border-top: 3px solid var(--ethereal-lavender);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--ethereal-lavender);
+            opacity: 0.7;
+        }
+
+        /* ========================================
+           3. SCROLL PROGRESS BAR
+           ======================================== */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--ethereal-lavender), var(--warm-amber));
+            z-index: 9999;
+            transform: scaleX(0);
+            transform-origin: left;
+            will-change: transform;
+        }
+
+        /* ========================================
+           4. CANVAS BACKGROUND
+           ======================================== */
+        #cosmic-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* ========================================
+           5. SECTION LAYOUT
+           ======================================== */
+        .poem-section {
+            min-height: var(--section-height);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 80px 20px;
+            overflow: hidden;
+        }
+
+        .section-content {
+            max-width: var(--content-max-width);
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stanza {
+            font-size: inherit;
+            line-height: 2.0;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(30px);
+            text-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 3px 6px rgba(0, 0, 0, 0.7);
+            font-weight: 600;
+            transition: color 0.5s ease;
+        }
+
+        .line {
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+
+        /* ========================================
+           6. VISUAL EFFECTS BY SECTION
+           ======================================== */
+
+        /* Section 1: Origin & Creation */
+        #section-1 {
+            background: radial-gradient(ellipse at center, var(--cosmic-purple) 0%, var(--void-black) 70%);
+        }
+
+        #section-1 .stanza {
+            color: #e8d7ff;
+        }
+
+        #section-1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, transparent, var(--cosmic-purple));
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        #section-1 .visual-element {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .source-light {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            filter: blur(20px);
+            animation: pulse 3s ease-in-out infinite;
+            animation-play-state: paused;
+            will-change: transform, opacity;
+        }
+
+        .source-light.active {
+            animation-play-state: running;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.6; }
+        }
+
+        /* Section 2: The Chameleon */
+        #section-2 {
+            background: linear-gradient(135deg, var(--cosmic-purple) 0%, var(--nebula-blue) 50%, var(--cosmic-purple) 100%);
+        }
+
+        #section-2 .stanza {
+            color: #b8e6ff;
+        }
+
+        #section-2::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--cosmic-purple), transparent);
+            opacity: 0.6;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+
+        #section-2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, transparent, var(--nebula-blue));
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        #morph-svg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            opacity: 0.2;
+            will-change: transform;
+        }
+
+        /* Section 3: Arrested System */
+        #section-3 {
+            background: linear-gradient(180deg, var(--deep-space) 0%, var(--cold-steel) 100%);
+        }
+
+        #section-3 .stanza {
+            color: #f0f4f8;
+        }
+
+        #section-3::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--nebula-blue), transparent);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        #section-3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, transparent, var(--deep-space));
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .gear-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            opacity: 0.15;
+        }
+
+        .gear {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border: 3px solid var(--star-white);
+            border-radius: 50%;
+            opacity: 0.3;
+            will-change: transform;
+        }
+
+        .gear::before, .gear::after {
+            content: '';
+            position: absolute;
+            background: var(--star-white);
+        }
+
+        .gear::before {
+            width: 100%;
+            height: 3px;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+        }
+
+        .gear::after {
+            width: 3px;
+            height: 100%;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+        }
+
+        .gear-1 { top: 20%; left: 15%; }
+        .gear-2 { top: 60%; right: 20%; width: 90px; height: 90px; }
+        .gear-3 { bottom: 15%; left: 25%; width: 140px; height: 140px; }
+
+        /* Section 4: Nothing New Under the Sun */
+        #section-4 {
+            background: radial-gradient(ellipse at top, var(--warm-amber) 0%, var(--void-black) 60%);
+        }
+
+        #section-4 .stanza {
+            color: #ffd89b;
+        }
+
+        #section-4::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--deep-space), transparent);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        #section-4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, transparent, var(--void-black));
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .ancient-sun {
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, var(--warm-amber) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0.4;
+            filter: blur(15px);
+            will-change: transform, opacity;
+        }
+
+        .orbital-path {
+            position: absolute;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .orbit-1 { width: 300px; height: 300px; }
+        .orbit-2 { width: 450px; height: 450px; }
+        .orbit-3 { width: 600px; height: 600px; }
+
+        /* Section 5: Craving Light */
+        #section-5 {
+            background: linear-gradient(180deg, var(--void-black) 0%, var(--warm-amber) 100%);
+        }
+
+        #section-5 .stanza {
+            color: #fff5e6;
+        }
+
+        #section-5::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--void-black), transparent);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        #section-5::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            background: radial-gradient(ellipse at bottom, var(--warm-amber), transparent);
+            opacity: 0.4;
+            pointer-events: none;
+            mix-blend-mode: lighten;
+        }
+
+        .warm-glow {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 179, 71, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(30px);
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .reaching-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        /* Section 6: Cautious Heart */
+        #section-6 {
+            background: linear-gradient(180deg, var(--warm-amber) 0%, var(--void-black) 50%, var(--nebula-blue) 100%);
+        }
+
+        #section-6 .stanza {
+            color: #c7dff5;
+        }
+
+        #section-6::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--warm-amber), transparent);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        #section-6::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, transparent, var(--nebula-blue));
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .barrier-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            will-change: transform;
+        }
+
+        .barrier-shard {
+            position: absolute;
+            background: linear-gradient(135deg, transparent, rgba(119, 136, 153, 0.3), transparent);
+            transform-origin: center;
+        }
+
+        .shard-1 { width: 2px; height: 150px; top: 0; left: 50%; transform: translateX(-50%) rotate(0deg); }
+        .shard-2 { width: 2px; height: 150px; top: 0; left: 50%; transform: translateX(-50%) rotate(45deg); }
+        .shard-3 { width: 2px; height: 150px; top: 0; left: 50%; transform: translateX(-50%) rotate(90deg); }
+        .shard-4 { width: 2px; height: 150px; top: 0; left: 50%; transform: translateX(-50%) rotate(135deg); }
+
+        /* Section 7: Fear of Exposure */
+        #section-7 {
+            background: linear-gradient(90deg, var(--cosmic-purple) 50%, var(--void-black) 50%);
+        }
+
+        #section-7 .stanza {
+            color: #ddc7f0;
+        }
+
+        #section-7::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--nebula-blue), transparent);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        #section-7::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, transparent, var(--cosmic-purple));
+            opacity: 0.5;
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        .split-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .mirror-crack {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, var(--star-white), transparent);
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        /* Section 8: Living in the Head */
+        #section-8 {
+            background: linear-gradient(180deg, var(--ethereal-lavender) 0%, var(--void-black) 50%, var(--ethereal-lavender) 100%);
+        }
+
+        #section-8 .stanza {
+            color: #e8dcff;
+        }
+
+        #section-8::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--cosmic-purple), transparent);
+            opacity: 0.5;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+
+        #section-8::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, transparent, var(--ethereal-lavender));
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .liminal-plane {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            left: 0;
+            background: linear-gradient(90deg, transparent, rgba(177, 156, 217, 0.3), transparent);
+        }
+
+        .plane-top { top: 15%; }
+        .plane-bottom { bottom: 15%; }
+
+        .portal {
+            position: absolute;
+            width: 100px;
+            height: 150px;
+            border: 2px solid var(--ethereal-lavender);
+            border-radius: 50%;
+            opacity: 0.3;
+            will-change: transform;
+        }
+
+        .portal-1 { top: 20%; right: 15%; }
+        .portal-2 { bottom: 25%; left: 20%; }
+
+        /* Section 9: Return to Immanence */
+        #section-9 {
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.1) 0%, var(--void-black) 70%);
+            min-height: 120vh;
+            padding-bottom: 20vh;
+        }
+
+        #section-9 .stanza {
+            color: #ffffff;
+            text-shadow: 0 0 40px rgba(255, 255, 255, 0.6), 0 4px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        #section-9::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, var(--ethereal-lavender), transparent);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .transcendent-light {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            filter: blur(40px);
+            will-change: transform, opacity;
+        }
+
+        /* ========================================
+           7. RESPONSIVE DESIGN
+           ======================================== */
+        @media (max-width: 767px) {
+            .poem-section {
+                padding: 60px 15px;
+            }
+
+            .source-light,
+            .ancient-sun,
+            .warm-glow {
+                width: 150px;
+                height: 150px;
+            }
+
+            #morph-svg {
+                width: 200px;
+                height: 200px;
+            }
+
+            .gear {
+                width: 80px;
+                height: 80px;
+            }
+
+            .orbital-path {
+                display: none; /* Hide complex orbits on mobile */
+            }
+
+            .barrier-container {
+                width: 200px;
+                height: 200px;
+            }
+
+            .transcendent-light {
+                width: 300px;
+                height: 300px;
+            }
+        }
+
+        /* ========================================
+           8. UTILITY CLASSES
+           ======================================== */
+        .fade-in {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        .text-glow {
+            text-shadow: 0 0 20px rgba(177, 156, 217, 0.6);
+        }
+
+        .hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Subtle breathing animation for text */
+        @keyframes textBreathe {
+            0%, 100% {
+                text-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 3px 6px rgba(0, 0, 0, 0.7);
+                transform: scale(1);
+            }
+            50% {
+                text-shadow: 0 0 35px rgba(0, 0, 0, 0.95), 0 3px 8px rgba(0, 0, 0, 0.75), 0 0 20px currentColor;
+                transform: scale(1.002);
+            }
+        }
+
+        .stanza.visible {
+            animation: textBreathe 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Initializing cosmic experience...</div>
+    </div>
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress"></div>
+
+    <!-- Cosmic Canvas Background -->
+    <canvas id="cosmic-canvas"></canvas>
+
+    <!-- Section 1: Origin & Creation -->
+    <section id="section-1" class="poem-section" data-section="1">
+        <div class="visual-element">
+            <div class="source-light"></div>
+        </div>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">My "I" was hewn from the source</span>
+                <span class="line">molded into a soldier, given a direction</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: The Chameleon -->
+    <section id="section-2" class="poem-section" data-section="2">
+        <svg id="morph-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <path id="morph-path" fill="none" stroke="rgba(177, 156, 217, 0.6)" stroke-width="2"/>
+        </svg>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">to be a chameleon in the world</span>
+                <span class="line">to wield the master's tools better than them</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Arrested System -->
+    <section id="section-3" class="poem-section" data-section="3">
+        <div class="gear-container">
+            <div class="gear gear-1"></div>
+            <div class="gear gear-2"></div>
+            <div class="gear gear-3"></div>
+        </div>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">to menace them with their "knowledge"</span>
+                <span class="line">an arrested system simulating vital life</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Nothing New Under the Sun -->
+    <section id="section-4" class="poem-section" data-section="4">
+        <div class="ancient-sun"></div>
+        <div class="orbital-path orbit-1"></div>
+        <div class="orbital-path orbit-2"></div>
+        <div class="orbital-path orbit-3"></div>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">there seems to be nothing new under the sun</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Craving Light -->
+    <section id="section-5" class="poem-section" data-section="5">
+        <div class="warm-glow"></div>
+        <div class="reaching-particles"></div>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">I crave & embrace the light of humanity</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Cautious Heart -->
+    <section id="section-6" class="poem-section" data-section="6">
+        <div class="barrier-container">
+            <div class="barrier-shard shard-1"></div>
+            <div class="barrier-shard shard-2"></div>
+            <div class="barrier-shard shard-3"></div>
+            <div class="barrier-shard shard-4"></div>
+        </div>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">However, I've grown cautious</span>
+                <span class="line">Due to the world's silent cruelties</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 7: Fear of Exposure -->
+    <section id="section-7" class="poem-section" data-section="7">
+        <div class="split-container">
+            <div class="mirror-crack"></div>
+        </div>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">What if they look beyond mere surface?</span>
+                <span class="line">And find me unsightly</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 8: Living in the Head -->
+    <section id="section-8" class="poem-section" data-section="8">
+        <div class="liminal-plane plane-top"></div>
+        <div class="liminal-plane plane-bottom"></div>
+        <div class="portal portal-1"></div>
+        <div class="portal portal-2"></div>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">Here I am again living in my head</span>
+                <span class="line">Eternally between here and there in hopes of salvation</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 9: Return to Immanence -->
+    <section id="section-9" class="poem-section" data-section="9">
+        <div class="transcendent-light"></div>
+        <div class="section-content">
+            <div class="stanza">
+                <span class="line">Waiting to return to immanence.</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- GSAP Library -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+    <script>
+        // ========================================
+        // 1. PERFORMANCE DETECTION
+        // ========================================
+        const isMobile = window.innerWidth < 768;
+        const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const PERFORMANCE_CONFIG = {
+            particleCount: isMobile ? 30 : 80,
+            particleSize: isMobile ? 1.5 : 2,
+            enableParallax: !isMobile,
+            enableComplexAnimations: !isMobile && !isReducedMotion,
+            canvasEnabled: !isReducedMotion
+        };
+
+        console.log('Performance config:', PERFORMANCE_CONFIG);
+
+        // ========================================
+        // 2. CANVAS PARTICLE SYSTEM
+        // ========================================
+        class CosmicParticleSystem {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.mouse = { x: 0, y: 0 };
+                this.currentSection = 1;
+                this.colorCache = {};
+
+                this.resize();
+                this.initParticles();
+
+                let resizeTimeout;
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeTimeout);
+                    resizeTimeout = setTimeout(() => this.resize(), 150);
+                });
+                window.addEventListener('mousemove', (e) => {
+                    this.mouse.x = e.clientX;
+                    this.mouse.y = e.clientY;
+                });
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            initParticles() {
+                this.particles = [];
+                const count = PERFORMANCE_CONFIG.particleCount;
+
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * PERFORMANCE_CONFIG.particleSize + 0.5,
+                        speedX: (Math.random() - 0.5) * 0.2,
+                        speedY: (Math.random() - 0.5) * 0.2,
+                        opacity: Math.random() * 0.5 + 0.3,
+                        twinkleSpeed: Math.random() * 0.02 + 0.01
+                    });
+                }
+            }
+
+            updateSection(section) {
+                if (this.currentSection !== section) {
+                    this.currentSection = section;
+                    this.colorCache = {}; // Clear cache on section change
+                }
+            }
+
+            draw() {
+                if (!PERFORMANCE_CONFIG.canvasEnabled) return;
+
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                const now = Date.now();
+                const particlesByColor = {};
+
+                this.particles.forEach(particle => {
+                    // Update position
+                    particle.x += particle.speedX;
+                    particle.y += particle.speedY;
+
+                    // Wrap around screen
+                    if (particle.x < 0) particle.x = this.canvas.width;
+                    if (particle.x > this.canvas.width) particle.x = 0;
+                    if (particle.y < 0) particle.y = this.canvas.height;
+                    if (particle.y > this.canvas.height) particle.y = 0;
+
+                    // Twinkle effect (optimized)
+                    particle.opacity += Math.sin(now * particle.twinkleSpeed) * 0.01;
+                    particle.opacity = Math.max(0.1, Math.min(0.8, particle.opacity));
+
+                    // Section-based behavior with batching
+                    let color;
+                    if (this.currentSection === 2) {
+                        const hue = Math.floor((now * 0.05 + particle.x) % 360 / 10) * 10;
+                        color = `hsla(${hue}, 70%, 70%, ${particle.opacity.toFixed(1)})`;
+                    } else if (this.currentSection === 3) {
+                        color = `rgba(119, 136, 153, ${(particle.opacity * 0.5).toFixed(2)})`;
+                    } else if (this.currentSection === 5) {
+                        color = `rgba(255, 179, 71, ${particle.opacity.toFixed(2)})`;
+                    } else if (this.currentSection === 9) {
+                        color = `rgba(255, 255, 255, ${(particle.opacity * 0.7).toFixed(2)})`;
+                    } else {
+                        color = `rgba(248, 248, 255, ${particle.opacity.toFixed(2)})`;
+                    }
+
+                    if (!particlesByColor[color]) {
+                        particlesByColor[color] = [];
+                    }
+                    particlesByColor[color].push(particle);
+                });
+
+                // Batch draw particles by color
+                Object.keys(particlesByColor).forEach(color => {
+                    this.ctx.fillStyle = color;
+                    this.ctx.beginPath();
+                    particlesByColor[color].forEach(particle => {
+                        this.ctx.moveTo(particle.x + particle.size, particle.y);
+                        this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    });
+                    this.ctx.fill();
+                });
+            }
+        }
+
+        // ========================================
+        // 3. GSAP SCROLL ANIMATIONS
+        // ========================================
+        function initScrollAnimations() {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Update canvas on scroll
+            const particleSystem = window.particleSystem;
+
+            ScrollTrigger.create({
+                trigger: 'body',
+                start: 'top top',
+                end: 'bottom bottom',
+                onUpdate: (self) => {
+                    const progress = self.progress;
+                    const section = Math.ceil(progress * 9) || 1;
+                    if (particleSystem) {
+                        particleSystem.updateSection(section);
+                    }
+
+                    // Update scroll progress bar
+                    const progressBar = document.getElementById('scroll-progress');
+                    progressBar.style.transform = `scaleX(${progress})`;
+                }
+            });
+
+            // Section 1: Origin & Creation
+            gsap.to('#section-1 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-1',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1
+            });
+
+            gsap.to('#section-1 .source-light', {
+                scrollTrigger: {
+                    trigger: '#section-1',
+                    start: 'top center',
+                    end: 'bottom top',
+                    scrub: 0.3
+                },
+                opacity: 0.6,
+                scale: 1.5
+            });
+
+            // Section 2: The Chameleon
+            gsap.to('#section-2 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-2',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1
+            });
+
+            // Section 3: Arrested System
+            gsap.to('#section-3 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-3',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1
+            });
+
+            // Gears stutter and freeze
+            gsap.to('#section-3 .gear-1', {
+                scrollTrigger: {
+                    trigger: '#section-3',
+                    start: 'top center',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                rotation: 90,
+                ease: 'steps(4)'
+            });
+
+            gsap.to('#section-3 .gear-2', {
+                scrollTrigger: {
+                    trigger: '#section-3',
+                    start: 'top center',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                rotation: -60,
+                ease: 'steps(3)'
+            });
+
+            // Section 4: Nothing New Under the Sun
+            gsap.to('#section-4 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-4',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1
+            });
+
+            gsap.to('#section-4 .ancient-sun', {
+                scrollTrigger: {
+                    trigger: '#section-4',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 0.3
+                },
+                opacity: 0.7,
+                scale: 1.2,
+                rotation: 180
+            });
+
+            if (!isMobile) {
+                gsap.to('#section-4 .orbit-1', {
+                    scrollTrigger: {
+                        trigger: '#section-4',
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: 0.3
+                    },
+                    rotation: 360
+                });
+
+                gsap.to('#section-4 .orbit-2', {
+                    scrollTrigger: {
+                        trigger: '#section-4',
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: 0.3
+                    },
+                    rotation: -360
+                });
+            }
+
+            // Section 5: Craving Light
+            gsap.to('#section-5 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-5',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1
+            });
+
+            gsap.to('#section-5 .warm-glow', {
+                scrollTrigger: {
+                    trigger: '#section-5',
+                    start: 'top center',
+                    end: 'center top',
+                    scrub: 0.3
+                },
+                opacity: 0.8,
+                scale: 1.5,
+                y: -100
+            });
+
+            // Section 6: Cautious Heart
+            gsap.to('#section-6 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-6',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1
+            });
+
+            gsap.to('#section-6 .barrier-container', {
+                scrollTrigger: {
+                    trigger: '#section-6',
+                    start: 'top center',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                scale: 1.5,
+                opacity: 1
+            });
+
+            gsap.to('#section-6 .barrier-shard', {
+                scrollTrigger: {
+                    trigger: '#section-6',
+                    start: 'top center',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 0.6,
+                stagger: 0.1
+            });
+
+            // Section 7: Fear of Exposure
+            gsap.to('#section-7 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-7',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1
+            });
+
+            gsap.to('#section-7 .mirror-crack', {
+                scrollTrigger: {
+                    trigger: '#section-7',
+                    start: 'top center',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 0.8,
+                scaleY: 1.2
+            });
+
+            // Section 8: Living in the Head
+            gsap.to('#section-8 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-8',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1
+            });
+
+            gsap.to('#section-8 .portal', {
+                scrollTrigger: {
+                    trigger: '#section-8',
+                    start: 'top center',
+                    end: 'bottom top',
+                    scrub: 0.3
+                },
+                opacity: 0.6,
+                scale: 1.2,
+                stagger: 0.2
+            });
+
+            // Section 9: Return to Immanence
+            gsap.to('#section-9 .stanza', {
+                scrollTrigger: {
+                    trigger: '#section-9',
+                    start: 'top 70%',
+                    end: 'center center',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                scale: 1.1
+            });
+
+            gsap.to('#section-9 .transcendent-light', {
+                scrollTrigger: {
+                    trigger: '#section-9',
+                    start: 'top center',
+                    end: 'center top',
+                    scrub: 0.3
+                },
+                opacity: 1,
+                scale: 2
+            });
+
+            // Refresh ScrollTrigger after all animations are set up
+            ScrollTrigger.refresh();
+        }
+
+        // ========================================
+        // 4. SVG MORPHING FOR SECTION 2
+        // ========================================
+        function initSVGMorph() {
+            const morphPath = document.getElementById('morph-path');
+            if (!morphPath) return;
+
+            const shapes = [
+                'M100,50 L150,100 L100,150 L50,100 Z', // Diamond
+                'M100,100 m-50,0 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0', // Circle
+                'M50,50 L150,50 L150,150 L50,150 Z' // Square
+            ];
+
+            let currentShape = 0;
+            let morphTimeout;
+            let isVisible = false;
+
+            function morphShape() {
+                if (!isVisible) return;
+
+                currentShape = (currentShape + 1) % shapes.length;
+
+                gsap.to(morphPath, {
+                    attr: { d: shapes[currentShape] },
+                    duration: 2,
+                    ease: 'power2.inOut',
+                    onComplete: () => {
+                        morphTimeout = setTimeout(morphShape, 2000);
+                    }
+                });
+            }
+
+            // Intersection Observer to pause morphing when off-screen
+            const section2 = document.getElementById('section-2');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    isVisible = entry.isIntersecting;
+                    if (isVisible) {
+                        morphShape();
+                    } else {
+                        clearTimeout(morphTimeout);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            observer.observe(section2);
+
+            morphPath.setAttribute('d', shapes[0]);
+        }
+
+        // ========================================
+        // 5. INTERSECTION OBSERVER FOR ANIMATIONS
+        // ========================================
+        function initIntersectionObservers() {
+            // Observe section 1 for pulse animation
+            const sourceLight = document.querySelector('#section-1 .source-light');
+            const section1Observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        sourceLight.classList.add('active');
+                    } else {
+                        sourceLight.classList.remove('active');
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            section1Observer.observe(document.getElementById('section-1'));
+
+            // Observe all stanzas for breathing animation
+            const stanzaObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            document.querySelectorAll('.stanza').forEach(stanza => {
+                stanzaObserver.observe(stanza);
+            });
+        }
+
+        // ========================================
+        // 6. INITIALIZATION
+        // ========================================
+        function init() {
+            // Initialize particle system
+            const canvas = document.getElementById('cosmic-canvas');
+            if (canvas && PERFORMANCE_CONFIG.canvasEnabled) {
+                window.particleSystem = new CosmicParticleSystem(canvas);
+
+                function animate() {
+                    window.particleSystem.draw();
+                    requestAnimationFrame(animate);
+                }
+                animate();
+            }
+
+            // Initialize GSAP animations
+            initScrollAnimations();
+
+            // Initialize Intersection Observers
+            initIntersectionObservers();
+
+            // Initialize SVG morphing
+            if (PERFORMANCE_CONFIG.enableComplexAnimations) {
+                initSVGMorph();
+            }
+
+            // Hide loading screen and remove from DOM
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loading-screen');
+                loadingScreen.classList.add('hidden');
+                setTimeout(() => {
+                    loadingScreen.remove();
+                }, 800);
+            }, 1500);
+        }
+
+        // Start when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
